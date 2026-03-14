@@ -1,0 +1,618 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  BarChart3, 
+  Info, 
+  CheckCircle2, 
+  AlertCircle,
+  RefreshCw,
+  Trophy,
+  Users,
+  Lightbulb,
+  ClipboardList
+} from 'lucide-react';
+
+// --- Configuration & Data ---
+
+const QUESTION_DATA = [
+  {
+    id: 1,
+    text: "מטרתי העיקרית היא:",
+    options: [
+      { text: "להיות במשרה עם עמדה", type: "P" },
+      { text: "להיות הטוב ביותר בשטח שלי", type: "A" },
+      { text: "להשיג הכרה לעבודתי", type: "E" },
+      { text: "להרגיש ביטחון במקום עבודתי", type: "I" }
+    ]
+  },
+  {
+    id: 2,
+    text: "אני נהנה מעבודות:",
+    options: [
+      { text: "טכניות ומוגדרות היטב", type: "P" },
+      { text: "המאפשרות גיוונים", type: "A" },
+      { text: "המאפשרות פעולה עצמאית", type: "E" },
+      { text: "שאנשים מעורבים בהן", type: "I" }
+    ]
+  },
+  {
+    id: 3,
+    text: "אני מצפה מאנשים שעובדים עבורי להיות:",
+    options: [
+      { text: "יעילים ומהירים", type: "P" },
+      { text: "נאמנים ואחראיים", type: "A" },
+      { text: "בעלי יכולת גבוהה והצעות", type: "E" },
+      { text: "פתוחים לרעיונות", type: "I" }
+    ]
+  },
+  {
+    id: 4,
+    text: "בעבודתי אני מצפה להשיג:",
+    options: [
+      { text: "תוצאות מעשיות", type: "P" },
+      { text: "את הפתרונות הטובים ביותר", type: "A" },
+      { text: "גישות חדשות או רעיונות חדשים", type: "E" },
+      { text: "אווירה טובה", type: "I" }
+    ]
+  },
+  {
+    id: 5,
+    text: "דרך התקשורת הטובה ביותר שלי:",
+    options: [
+      { text: "באסיפה רשמית", type: "P" },
+      { text: "בכתיבה", type: "A" },
+      { text: "בקשר יחיד אחד על אחד", type: "E" },
+      { text: "בשיחה קבוצתית", type: "I" }
+    ]
+  },
+  {
+    id: 6,
+    text: "בתכנון שלי אני מדגיש:",
+    options: [
+      { text: "בעיות בהווה", type: "P" },
+      { text: "השגת מטרות", type: "A" },
+      { text: "מטרות לעתיד", type: "E" },
+      { text: "טיפוח קריירה של אנשים", type: "I" }
+    ]
+  },
+  {
+    id: 7,
+    text: "בהתמודדות עם בעיה, אני:",
+    options: [
+      { text: "מסתמך על גישות שהוכיחו את עצמן", type: "P" },
+      { text: "מנתח בזהירות", type: "A" },
+      { text: "מחפש גישות יצירתיות", type: "E" },
+      { text: "מסתמך על ההרגשה", type: "I" }
+    ]
+  },
+  {
+    id: 8,
+    text: "בעת שימוש במידע אני מעדיף:",
+    options: [
+      { text: "עובדות מוגדרות", type: "P" },
+      { text: "מידע מדויק ושלם", type: "A" },
+      { text: "כיסוי כללי של אפשרויות רבות", type: "E" },
+      { text: "מידע מסוים שמובן בקלות", type: "I" }
+    ]
+  },
+  {
+    id: 9,
+    text: "כאשר אינני בטוח מה לעשות אני:",
+    options: [
+      { text: "מחפש עובדות", type: "P" },
+      { text: "משתהה לפני שמקבל החלטה", type: "A" },
+      { text: "מסתמך על אינטואיציה", type: "E" },
+      { text: "חושב על פשרה אפשרית", type: "I" }
+    ]
+  },
+  {
+    id: 10,
+    text: "אני משתדל להימנע מ:",
+    options: [
+      { text: "ויכוחים ארוכים", type: "P" },
+      { text: "לא לגמור עבודה", type: "A" },
+      { text: "שימוש במספרים ונוסחאות", type: "E" },
+      { text: "קונפליקט עם אחרים", type: "I" }
+    ]
+  },
+  {
+    id: 11,
+    text: "אני טוב במיוחד ב:",
+    options: [
+      { text: "זיכרון של תאריכים ועובדות", type: "P" },
+      { text: "פתירת בעיות קשות", type: "A" },
+      { text: "ראיית אפשרויות שונות", type: "E" },
+      { text: "קשרים עם אחרים", type: "I" }
+    ]
+  },
+  {
+    id: 12,
+    text: "כאשר זמן הוא גורם חשוב אני:",
+    options: [
+      { text: "מחליט ופועל במהירות", type: "P" },
+      { text: "משתמש בתוכניות וסדר עדיפויות", type: "A" },
+      { text: "מסרב להילחץ", type: "E" },
+      { text: "מחפש הדרכה ותמיכה", type: "I" }
+    ]
+  },
+  {
+    id: 13,
+    text: " במצבים חברתיים אני:",
+    options: [
+      { text: "מדבר עם אחרים", type: "P" },
+      { text: "חושב על מה שנאמר", type: "A" },
+      { text: "מתבונן במתרחש סביב", type: "E" },
+      { text: "מקשיב לשיחה", type: "I" }
+    ]
+  },
+  {
+    id: 14,
+    text: "אני טוב בזיכרון:",
+    options: [
+      { text: "שמות האנשים", type: "P" },
+      { text: "מקומות בהם נפגשנו", type: "A" },
+      { text: "פני אנשים", type: "E" },
+      { text: "טיפוסי אנשים", type: "I" }
+    ]
+  },
+  {
+    id: 15,
+    text: "העבודה שאני עושה מאפשרת לי:",
+    options: [
+      { text: "כוח להשפיע על אחרים", type: "P" },
+      { text: "אתגרים מעניינים", type: "A" },
+      { text: "להשיג את מטרותי האישיות", type: "E" },
+      { text: "להיות מקובל על ידי הקבוצה", type: "I" }
+    ]
+  },
+  {
+    id: 16,
+    text: "אני מסתדר טוב עם אלו שהם:",
+    options: [
+      { text: "בעלי מרץ ותחרותיים", type: "P" },
+      { text: "בעלי ביטחון עצמי", type: "A" },
+      { text: "בעלי ראש פתוח", type: "E" },
+      { text: "מנומסים ונותני אמון", type: "I" }
+    ]
+  },
+  {
+    id: 17,
+    text: "כאשר אני תחת לחץ זמן:",
+    options: [
+      { text: "זה עוזר לי להתרכז בבעיה", type: "P" },
+      { text: "אני הופך מתוסכל מחוסר ההספק", type: "A" },
+      { text: "אני נעשה שכחן", type: "E" },
+      { text: "אני נתקף חרדה", type: "I" }
+    ]
+  },
+  {
+    id: 18,
+    text: "אחרים חושבים שאני:",
+    options: [
+      { text: "תוקפני", type: "P" },
+      { text: "בעל משמעת עצמית", type: "A" },
+      { text: "בעל דמיון", type: "E" },
+      { text: "תומך ועוזר", type: "I" }
+    ]
+  },
+  {
+    id: 19,
+    text: "ההחלטות שלי בד\"כ:",
+    options: [
+      { text: "מציאותיות וישרות", type: "P" },
+      { text: "שיטתיות ופשוטות", type: "A" },
+      { text: "כוללניות וגמישות", type: "E" },
+      { text: "רגישות לצרכי אחרים", type: "I" }
+    ]
+  },
+  {
+    id: 20,
+    text: "אינני אוהב:",
+    options: [
+      { text: "איבוד שליטה", type: "P" },
+      { text: "עבודה משעממת", type: "A" },
+      { text: "לציית ולעקוב אחרי חוקים", type: "E" },
+      { text: "להיות דחוי", type: "I" }
+    ]
+  }
+];
+
+const STYLE_METRICS = {
+  P: {
+    name: "P - תפוקתי (Producer)",
+    desc: "ממוקד בתוצאות, עשייה, 'מה' עושים. מצטיין בהוצאה לפועל.",
+    thresholds: [
+      { max: 67, label: "פחות מועדף (-)", color: "text-gray-500", code: "-" },
+      { max: 81, label: "משני (p)", color: "text-blue-500", code: "p" },
+      { max: 89, label: "עיקרי (P)", color: "text-green-600", code: "P" },
+      { max: 160, label: "עיקרי מאוד (P+)", color: "text-purple-600", code: "P+" }
+    ],
+    info: {
+      master: "עשייה, הטלת מטלות טקטיות",
+      behavior: "כל הזמן עסוק",
+      focus: "מה נעשה ומבוצע הרגע הזה",
+      traits: "התמסרות מוחלטת לעשייה, כוח עבודה בלתי נלאה",
+      question: "מה"
+    }
+  },
+  A: {
+    name: "A - מינהלן (Administrator)",
+    desc: "ממוקד בסדר, ארגון, 'איך' עושים. שומר על יעילות ומבנה.",
+    thresholds: [
+      { max: 82, label: "פחות מועדף (-)", color: "text-gray-500", code: "-" },
+      { max: 96, label: "משני (a)", color: "text-blue-500", code: "a" },
+      { max: 104, label: "עיקרי (A)", color: "text-green-600", code: "A" },
+      { max: 160, label: "עיקרי מאוד (A+)", color: "text-purple-600", code: "A+" }
+    ],
+    info: {
+      master: "טיפול בפרטים, הוצאה לפועל, שיטתיות, סדר וארגון",
+      behavior: "שמירה והשלטת סדר",
+      focus: "כיצד (האיך) של העבודה",
+      traits: "איטי, זהיר, מחושב, אנליטי, שמרן",
+      question: "איך"
+    }
+  },
+  E: {
+    name: "E - יזם (Entrepreneur)",
+    desc: "ממוקד בחזון, יצירתיות, 'למה' עושים. מייצר רעיונות ושינוי.",
+    thresholds: [
+      { max: 72, label: "פחות מועדף (-)", color: "text-gray-500", code: "-" },
+      { max: 86, label: "משני (e)", color: "text-blue-500", code: "e" },
+      { max: 94, label: "עיקרי (E)", color: "text-green-600", code: "E" },
+      { max: 160, label: "עיקרי מאוד (E+)", color: "text-purple-600", code: "E+" }
+    ],
+    info: {
+      master: "יצירת רעיונות ופרויקטים חדשים",
+      behavior: "יצירתיות, חדשנות, לקיחת סיכונים",
+      focus: "מה הדבר החדש שנוכל לעשותו",
+      traits: "נלהב, מהיר, כריזמטי, מרגש",
+      question: "למה"
+    }
+  },
+  I: {
+    name: "I - מתכלל (Integrator)",
+    desc: "ממוקד באנשים, הרמוניה, 'מי' עושים. יוצר קונצנזוס ושיתוף פעולה.",
+    thresholds: [
+      { max: 47, label: "פחות מועדף (-)", color: "text-gray-500", code: "-" },
+      { max: 61, label: "משני (i)", color: "text-blue-500", code: "i" },
+      { max: 69, label: "עיקרי (I)", color: "text-green-600", code: "I" },
+      { max: 160, label: "עיקרי מאוד (I+)", color: "text-purple-600", code: "I+" }
+    ],
+    info: {
+      master: "יצירת אינטגרציה בין חברי הצוות",
+      behavior: "גיבוש קונצנזוס, הסכמה, פשרות",
+      focus: "באיזו מידה הדברים מקובלים והרמוניים",
+      traits: "רגיש, מתייחס לאנשים, מבין, נוח לבריות",
+      question: "מי"
+    }
+  }
+};
+
+const getLevelInfo = (styleKey, score) => {
+  const metrics = STYLE_METRICS[styleKey];
+  return metrics.thresholds.find(t => score <= t.max) || metrics.thresholds[metrics.thresholds.length - 1];
+};
+
+// --- Components ---
+
+const Progress = ({ current, total }) => (
+  <div className="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+    <div 
+      className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" 
+      style={{ width: `${(current / total) * 100}%` }}
+    ></div>
+  </div>
+);
+
+const RankingInput = ({ question, values, onChange }) => {
+  const points = [8, 4, 2, 1];
+  
+  const handleSelect = (optionIndex, val) => {
+    const newValues = [...values];
+    
+    // If this point value was already selected elsewhere in this question, clear that one
+    const existingIdx = newValues.findIndex(v => v === val);
+    if (existingIdx !== -1) newValues[existingIdx] = null;
+    
+    newValues[optionIndex] = val;
+    onChange(newValues);
+  };
+
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h3 className="text-xl font-bold text-gray-800 border-r-4 border-indigo-500 pr-4">
+        {question.text}
+      </h3>
+      
+      <div className="space-y-4">
+        {question.options.map((opt, idx) => (
+          <div key={idx} className="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+            <p className="text-gray-700 mb-3 font-medium">{opt.text}</p>
+            <div className="flex flex-wrap gap-2">
+              {points.map(p => (
+                <button
+                  key={p}
+                  onClick={() => handleSelect(idx, p)}
+                  className={`
+                    flex-1 py-2 px-3 rounded-lg text-sm font-bold transition-all
+                    ${values[idx] === p 
+                      ? 'bg-indigo-600 text-white ring-2 ring-indigo-300 ring-offset-1' 
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
+                  `}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="flex items-center gap-2 text-sm text-gray-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+        <Info size={16} className="text-blue-500" />
+        <span>יש להעניק ניקוד שונה (8, 4, 2, 1) לכל אחת מהאפשרויות.</span>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [step, setStep] = useState('intro'); // intro, quiz, results
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState(Array(20).fill([null, null, null, null]));
+
+  const isCurrentStepValid = useMemo(() => {
+    const currentAnswers = answers[currentIdx];
+    const uniqueValues = new Set(currentAnswers.filter(v => v !== null));
+    return uniqueValues.size === 4;
+  }, [answers, currentIdx]);
+
+  const totalScores = useMemo(() => {
+    const scores = { P: 0, A: 0, E: 0, I: 0 };
+    answers.forEach((ans, qIdx) => {
+      ans.forEach((val, optIdx) => {
+        if (val !== null) {
+          const type = QUESTION_DATA[qIdx].options[optIdx].type;
+          scores[type] += val;
+        }
+      });
+    });
+    return scores;
+  }, [answers]);
+
+  const profileCode = useMemo(() => {
+    return Object.keys(STYLE_METRICS).map(key => {
+      const info = getLevelInfo(key, totalScores[key]);
+      return info.code;
+    }).join('');
+  }, [totalScores]);
+
+  const handleNext = () => {
+    if (currentIdx < 19) {
+      setCurrentIdx(prev => prev + 1);
+      window.scrollTo(0, 0);
+    } else {
+      setStep('results');
+    }
+  };
+
+  const handleBack = () => {
+    if (currentIdx > 0) {
+      setCurrentIdx(prev => prev - 1);
+    }
+  };
+
+  const reset = () => {
+    setStep('intro');
+    setCurrentIdx(0);
+    setAnswers(Array(20).fill([null, null, null, null]));
+  };
+
+  if (step === 'intro') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-right" dir="rtl">
+        <div className="max-w-2xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+          <div className="bg-indigo-600 p-8 text-white text-center">
+            <div className="bg-white/20 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <ClipboardList size={40} />
+            </div>
+            <h1 className="text-3xl font-black mb-2">שאלון סגנון ניהול אדיגס (תמי"ם)</h1>
+            <p className="opacity-90">גלו את ה-PAEI שלכם והבינו את דפוסי העבודה והניהול שלכם</p>
+          </div>
+          <div className="p-8 space-y-6">
+            <section>
+              <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-indigo-700">
+                <Info size={20} />
+                הוראות למילוי:
+              </h2>
+              <p className="text-gray-600 leading-relaxed">
+                לפניכם 20 אמירות המתייחסות לדרך הפעולה שלכם בעבודה. תשובותיכם צריכות לשקף איך אתם נוהגים בפועל, ולא מה לדעתכם נכון לעשות.
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><span className="font-bold text-indigo-600 ml-1">8 נק':</span> האפיון שהכי הולם אתכם</div>
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><span className="font-bold text-indigo-600 ml-1">4 נק':</span> האפיון מתאים לכם לפעמים</div>
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><span className="font-bold text-indigo-600 ml-1">2 נק':</span> האפיון מתאים מעט מאוד</div>
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><span className="font-bold text-indigo-600 ml-1">1 נק':</span> האפיון הכי פחות מתאים</div>
+              </div>
+            </section>
+            <button 
+              onClick={() => setStep('quiz')}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2"
+            >
+              מתחילים בשאלון
+              <ChevronLeft size={20} />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'quiz') {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-right" dir="rtl">
+        <div className="max-w-2xl mx-auto">
+          <header className="mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-black text-slate-800">שאלון תמי"ם</h2>
+              <p className="text-slate-500">שאלה {currentIdx + 1} מתוך 20</p>
+            </div>
+            <button onClick={reset} className="text-slate-400 hover:text-red-500 transition-colors">
+              <RefreshCw size={20} />
+            </button>
+          </header>
+
+          <Progress current={currentIdx + 1} total={20} />
+
+          <main className="bg-white/70 backdrop-blur-sm rounded-3xl p-6 md:p-10 shadow-sm border border-white">
+            <RankingInput 
+              question={QUESTION_DATA[currentIdx]}
+              values={answers[currentIdx]}
+              onChange={(newVals) => {
+                const updated = [...answers];
+                updated[currentIdx] = newVals;
+                setAnswers(updated);
+              }}
+            />
+          </main>
+
+          <footer className="mt-8 flex justify-between gap-4">
+            <button 
+              disabled={currentIdx === 0}
+              onClick={handleBack}
+              className="flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold transition-all disabled:opacity-30 bg-white border text-slate-600 hover:bg-slate-50"
+            >
+              <ChevronRight size={20} />
+              הקודם
+            </button>
+            <button 
+              disabled={!isCurrentStepValid}
+              onClick={handleNext}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold transition-all
+                ${isCurrentStepValid ? 'bg-indigo-600 text-white shadow-lg hover:bg-indigo-700' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}
+              `}
+            >
+              {currentIdx === 19 ? 'סיום וצפייה בתוצאות' : 'השאלה הבאה'}
+              <ChevronLeft size={20} />
+            </button>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'results') {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-right" dir="rtl">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 text-green-600 rounded-full mb-4">
+              <Trophy size={32} />
+            </div>
+            <h2 className="text-3xl font-black text-slate-800 mb-2">פרופיל הניהול שלך: <span className="text-indigo-600 tracking-widest">{profileCode}</span></h2>
+            <p className="text-slate-500">סיכום התוצאות מבוסס על מודל אדיגס (PAEI)</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Object.entries(totalScores).map(([key, score]) => {
+              const info = getLevelInfo(key, score);
+              const data = STYLE_METRICS[key];
+              return (
+                <div key={key} className="bg-white rounded-2xl p-6 shadow-md border-t-4 border-indigo-500 flex flex-col items-center">
+                  <div className="text-4xl font-black text-slate-300 mb-2">{key}</div>
+                  <div className="text-2xl font-bold text-indigo-700">{score}</div>
+                  <div className={`mt-2 font-bold px-3 py-1 rounded-full bg-slate-50 ${info.color}`}>
+                    {info.label}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-lg p-8">
+            <h3 className="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800 border-b pb-4">
+              <BarChart3 className="text-indigo-600" />
+              פירוט הסגנונות שלך
+            </h3>
+            
+            <div className="space-y-8">
+              {Object.entries(totalScores).map(([key, score]) => {
+                const info = getLevelInfo(key, score);
+                const metric = STYLE_METRICS[key];
+                return (
+                  <div key={key} className="group">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                      <div className="flex-1">
+                        <h4 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                          {metric.name}
+                          <span className={`text-sm px-2 py-0.5 rounded border ${info.color} border-current opacity-80`}>
+                            {info.label}
+                          </span>
+                        </h4>
+                        <p className="text-slate-600 mt-1">{metric.desc}</p>
+                      </div>
+                      <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-xl">
+                        <div className="text-center">
+                          <p className="text-xs text-slate-400 uppercase tracking-wider">ציון</p>
+                          <p className="text-xl font-bold text-indigo-600">{score}</p>
+                        </div>
+                        <div className="h-8 w-[1px] bg-slate-200"></div>
+                        <div className="text-center">
+                          <p className="text-xs text-slate-400 uppercase tracking-wider">שאלה</p>
+                          <p className="text-xl font-bold text-indigo-600">"{metric.info.question}"</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                      <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
+                        <span className="text-xs font-bold text-indigo-400 block mb-1">התנהגות מאפיינת</span>
+                        <p className="text-slate-700 text-sm">{metric.info.behavior}</p>
+                      </div>
+                      <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-100">
+                        <span className="text-xs font-bold text-amber-500 block mb-1">מוקד התעניינות</span>
+                        <p className="text-slate-700 text-sm">{metric.info.focus}</p>
+                      </div>
+                      <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                        <span className="text-xs font-bold text-emerald-500 block mb-1">תכונות בולטות</span>
+                        <p className="text-slate-700 text-sm">{metric.info.traits}</p>
+                      </div>
+                      <div className="bg-purple-50/50 p-4 rounded-xl border border-purple-100">
+                        <span className="text-xs font-bold text-purple-500 block mb-1">מצטיין ב-</span>
+                        <p className="text-slate-700 text-sm">{metric.info.master}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <button 
+              onClick={reset}
+              className="flex-1 bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2"
+            >
+              <RefreshCw size={20} />
+              מילוי מחדש
+            </button>
+            <button 
+              onClick={() => window.print()}
+              className="flex-1 bg-indigo-600 text-white hover:bg-indigo-700 font-bold py-4 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2"
+            >
+              <ClipboardList size={20} />
+              הדפסת תוצאות
+            </button>
+          </div>
+          
+          <div className="text-center text-slate-400 text-sm pb-10">
+            * השאלון והניתוח מבוססים על מודל אדיגס (PAEI) לאבחון סגנונות ניהול.
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
